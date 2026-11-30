@@ -3,7 +3,7 @@
 > - 🎥 **Live demo:** [https://www.youtube.com/watch?v=IOYiBk6UhAs](https://www.youtube.com/watch?v=IOYiBk6UhAs)
 > - 📄 **Technical writeup:** [`documents/bounded-monocular-perception-technical-writeup-v0.10.md`](documents/bounded-monocular-perception-technical-writeup-v0.10.md)
 > - 🔍 **Failure analysis:** [`failure-analysis/failure-analysis-index.md`](failure-analysis/failure-analysis-index.md)
-> - 🧭 **Current model direction:** apparent-scale representation alignment and amodal semantic keypoint regression
+> - 🧭 **Project status:** completed research investigation; no further work is planned
 
 This repository is a bounded computer-vision and applied-machine-learning workspace for estimating vehicle distance and yaw from a fixed monocular camera view under controlled conditions. This is a bounded perception investigation, not a benchmark system.
 
@@ -56,9 +56,11 @@ The current value is the engineering record:
 
 ## Current Status
 
-The current live-local runtime is [`06_live-inference_v0.3`](06_live-inference_v0.3).
+The investigation is complete. This repository preserves the final demo, technical writeup, and evidence, including the limits observed in live testing.
 
-The current deployed live path uses:
+The final live-local runtime is [`06_live-inference_v0.3`](06_live-inference_v0.3).
+
+The live demo uses:
 
 - deterministic geometric / foreground-based localisation for demo stabilisation
 - tri-stream live preprocessing
@@ -68,13 +70,11 @@ The current deployed live path uses:
 - camera intrinsics modes for real-camera undistortion or real-to-Unity remapping
 - an Incident 005 model representation transform for apparent-scale mitigation
 
-The previous learned ROI-FCN localiser is now best understood as a historical / comparison path. It remains in the repository because it was part of the system’s development history and helped expose the runtime composition problem, but the active live direction has moved toward more inspectable geometric localisation.
+The previous learned ROI-FCN localiser is now best understood as a historical / comparison path. It remains in the repository because it was part of the system’s development history and helped expose the runtime composition problem, but the final demo uses more inspectable geometric localisation.
 
-The ROI-FCN/localisation pivot is recorded as Incident 004, and the newer Incident 005 report records the live/synthetic apparent-scale mismatch that remains after the locator and foreground path are more inspectable.
+The ROI-FCN/localisation pivot is recorded as Incident 004, and the Incident 005 report records the live/synthetic apparent-scale mismatch that remains after the locator and foreground path are more inspectable.
 
-The current direct distance/yaw baseline is useful, but live trace-backed testing shows unresolved pose-linked and apparent-scale transfer risks. Those results motivate both the current representation-alignment work and the active amodal keypoint direction.
-
-The amodal keypoint model implementation now exists, and training data processing is under way. First training/evaluation results are pending. Until those metrics are available, the keypoint branch should be treated as active roadmap work rather than a validated performance claim.
+The direct distance/yaw baseline was useful within the project’s bounds, but live traces showed unresolved pose-linked bias and sensitivity to apparent scale. The final runtime includes the measured apparent-scale mitigation. The amodal keypoint prototype is retained as an exploratory alternative; it was not validated as part of the final demo.
 
 ---
 
@@ -104,7 +104,7 @@ For a fast technical review, start here:
    Live/synthetic apparent-scale mismatch investigation and representation-transform mitigation.
 
 8. [`documents/keypoint-regression-topology-v0.4-technical-summary.md`](documents/keypoint-regression-topology-v0.4-technical-summary.md)
-   Short summary of the amodal semantic keypoint direction.
+   Short summary of the exploratory amodal semantic keypoint design.
 
 9. [`06_live-inference_v0.3/RUNTIME_NOTES.md`](06_live-inference_v0.3/RUNTIME_NOTES.md)
    Current live-local runtime notes and diagnostic flow.
@@ -123,7 +123,7 @@ The repository separates evidence types rather than collapsing them into one hea
 | Live preprocessing failure analysis | Incident 001 traces a live distance spike to foreground/silhouette collapse, remediates the preprocessing path, and adds fixture-backed regression tests. | Failure was made observable and converted into a testable remediation. |
 | Live pose-bias failure analysis | Incident 002 shows that camera intrinsics improve aggregate live error but do not remove pose-linked distance bias in the direct tri-stream model family. | Direct scalar regression is not inspectable enough for the observed live failure mode. |
 | Live apparent-scale failure analysis | Incident 005 shows that clean accepted live readings underpredicted by about `0.35 m` to `0.40 m`, while paired synthetic/live scale analysis predicted a similar apparent-distance offset. | Synthetic/live representation alignment is now a first-class validation boundary. |
-| Current architectural pivot | Amodal semantic keypoint regression is being developed to expose the model’s inferred object geometry directly. | The next model family is designed around inspectability and diagnostic value, not just lower scalar error. |
+| Exploratory keypoint prototype | Amodal semantic keypoint regression was implemented to expose the model’s inferred object geometry directly. | The design illustrates a more inspectable representation; it does not establish a performance improvement. |
 
 ---
 
@@ -150,7 +150,7 @@ A composed perception runtime depends on:
 
 Failures can enter at any of those boundaries.
 
-This repository treats that gap as part of the work. The live runtime is not presented as a finished deployment. It is an instrumented system for exposing where offline-trained perception models fail when composed with real camera input and runtime preprocessing.
+This repository treats that gap as part of the work. The live runtime is a research demo, not a production deployment. It is an instrumented system for exposing where offline-trained perception models fail when composed with real camera input and runtime preprocessing.
 
 ---
 
@@ -172,7 +172,7 @@ Live trace-backed sweeps showed that predicted distance varied systematically wi
 
 Camera intrinsics correction improved part of the alignment problem but did not remove the pose-linked error pattern. This exposed a limitation of direct scalar distance/yaw regression: the model gives an answer but not an inspectable object-state hypothesis.
 
-That finding motivates the amodal semantic keypoint topology.
+That finding motivated the exploratory amodal semantic keypoint topology.
 
 See: [`failure-analysis/incidents/incident-002-pose-dependent-distance-bias/pose-dependent-distance-bias-report.md`](failure-analysis/incidents/incident-002-pose-dependent-distance-bias/pose-dependent-distance-bias-report.md)
 
@@ -180,7 +180,7 @@ See: [`failure-analysis/incidents/incident-002-pose-dependent-distance-bias/pose
 
 The ROI-FCN path was a useful intermediate stage: it turned crop-centre selection into a learned localisation task and allowed raw-image inference paths to be composed.
 
-In live testing, however, the learned localiser proved less useful than more inspectable geometric / foreground-driven localisation for the controlled physical demo setup. The active runtime direction has therefore moved away from ROI-FCN as the preferred live localiser.
+In live testing, however, the learned localiser proved less useful than more inspectable geometric / foreground-driven localisation for the controlled physical demo setup. The final demo therefore uses geometric localisation instead of ROI-FCN.
 
 See: [`failure-analysis/incidents/incident-004-roi-fcn-to-geometric-locator-retrospective/roi-fcn-to-geometric-locator-retrospective-report.md`](failure-analysis/incidents/incident-004-roi-fcn-to-geometric-locator-retrospective/roi-fcn-to-geometric-locator-retrospective-report.md)
 
@@ -206,7 +206,7 @@ x_distance_image + x_orientation_image + x_geometry -> distance + yaw
 
 That path is compact and operationally useful, but it hides the intermediate geometric state the model has inferred.
 
-The active next model direction is amodal semantic keypoint regression. Instead of predicting only final distance and yaw, the model emits a structured object-state hypothesis:
+The project explored amodal semantic keypoint regression as an alternative. Its implementation defines a structured object-state output:
 
 ```text
 tri-stream inputs
@@ -228,13 +228,7 @@ The intended engineering value is diagnostic:
 
 This is not a claim of general 3D reconstruction or arbitrary hidden-geometry recovery. It is a bounded representation experiment for a known vehicle instance under controlled conditions.
 
-Current status:
-
-* implementation exists
-* training data processing is in progress
-* first model training/evaluation run is pending
-* external performance claims are blocked until evaluation results exist
-* geometry-only ablation remains required before claiming meaningful image-stream contribution
+The implementation is retained in the repository. No validated keypoint performance or image-stream contribution is claimed, and the final live demo uses the direct distance/yaw model.
 
 See:
 
@@ -274,36 +268,6 @@ The runner executes focused tests from the current checked-in subprojects. A pla
 
 ---
 
-## Roadmap
-
-### Near term
-
-* Script the Incident 005 synthetic/live scale comparison table and add scale fixtures.
-* Re-run the live distance sweep after apparent-scale correction with trace capture.
-* Complete amodal keypoint training-data processing.
-* Train the first amodal keypoint model.
-* Report keypoint metrics separately from direct distance/yaw metrics.
-* Add visible-vs-hidden keypoint evaluation.
-* Add or preserve geometry-only ablation before making external claims about image-stream contribution.
-* Add live/demo visualisation for keypoint overlays once the model produces meaningful outputs.
-
-### Medium term
-
-* Move from Python/PyTorch live inference toward a C++ inference implementation.
-* Package inference in a containerised form for reviewer/employer testing where practical.
-* Define a small downloadable test/demo bundle that does not require the full training corpus.
-* Decide whether selected model weights can be distributed separately from the source repository.
-* Add a minimal reproducible inference path if licensing, artifact size, and support burden allow it.
-
-### Longer term
-
-* Compare direct scalar distance/yaw outputs against keypoint-derived pose.
-* Use rigid-geometry residuals as diagnostic signals.
-* Extend real-camera validation with a small controlled measurement set.
-* Continue separating bounded evidence from unsupported deployment claims.
-
----
-
 ## Distributed and Non-Distributed Material
 
 This repository intentionally does not currently distribute:
@@ -316,7 +280,7 @@ This repository intentionally does not currently distribute:
 
 Model metadata, reports, selected traces, and small evidence artifacts are kept where they support review, reproducibility, or failure analysis.
 
-A future packaged inference/demo artifact may distribute selected runtime assets separately if the packaging, rights, artifact-size, and support boundaries are clear.
+No separate inference or demo package is distributed.
 
 ---
 
